@@ -1319,9 +1319,9 @@ export async function updateMachinery(id: number, updates: Partial<Machinery>): 
   return remote;
 }
 
-/** إيقاف معدة مؤقت (تفضل ظاهرة في التراكمي بس مش في ورقة اليوم) */
-export async function deactivateMachinery(id: number): Promise<boolean> {
-  return (await updateMachinery(id, { active: false })) !== null;
+/** إيقاف/تشغيل معدة — active=false إيقاف مؤقت (تفضل ظاهرة في التراكمي بس مش في ورقة اليوم)، active=true رجوعها للشغل */
+export async function deactivateMachinery(id: number, active: boolean = false): Promise<boolean> {
+  return (await updateMachinery(id, { active })) !== null;
 }
 
 /** 🗑️ مسح خالص: بتشال من كل القوائم — بس ساعاتها القديمة بتفضل في السجلات */

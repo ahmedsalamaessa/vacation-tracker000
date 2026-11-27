@@ -57,3 +57,8 @@ coverage
 # OS
 Thumbs.db
 handover-summary.md
+
+# حساس — ملفات التسليم (سكريتس) — ممنوع الدفع نهائيًا
+HANDOVER-FULL.md
+handover-summary.md
+vacation-system-notes.txt

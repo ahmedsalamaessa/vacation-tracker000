@@ -82,6 +82,17 @@
   header, nav {
     padding-top: max(0.5rem, env(safe-area-inset-top, 0px));
   }
+
+  /* 🍏 iPhone: رفع العناصر العائمة تحت (توستات/بانر الأوفلاين) فوق شريط المنزل،
+     وتوسيط مسافة تحت المحتوى في وضع التطبيق المستقل — safari/Chrome معًا */
+  @media (display-mode: standalone) {
+    body {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    [class*="fixed"][class*="bottom-4"] {
+      bottom: calc(1rem + env(safe-area-inset-bottom, 0px)) !important;
+    }
+  }
 }
 
 /* ===== 🖨️ طباعة المأمورية والتقارير — الورقة بس هي اللي تطلع في صفحة نظيفة وبدون أي صفحات فارغة ===== */

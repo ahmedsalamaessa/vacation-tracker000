@@ -679,10 +679,12 @@ export function exportMonthlyMachineryExcel(
   histList.forEach((m, mIdx) => {
     const machTitle = [m.kind, m.size].filter(Boolean).join(' ');
     const ownerLabel = m.owner ? ` (${m.owner})` : '';
+    const driverLabel = m.driver ? ` · السائق: ${m.driver}` : '';
 
     topHeaderHoursOnly += `
       <th colspan="2" style="background-color:#1e3a8a;color:#ffffff;border:1px solid #3b82f6;padding:8px;font-size:12px;text-align:center;font-weight:bold;">
-        ${esc(machTitle)}${esc(ownerLabel)}
+        <div style="font-size:13px;font-weight:bold;">${esc(machTitle)}${esc(ownerLabel)}</div>
+        ${m.driver ? `<div style="font-size:10px;opacity:0.85;color:#bfdbfe;">${esc(driverLabel)}</div>` : ''}
       </th>
     `;
 
@@ -791,10 +793,12 @@ export function exportMonthlyMachineryExcel(
   histList.forEach((m, mIdx) => {
     const machTitle = [m.kind, m.size].filter(Boolean).join(' ');
     const ownerLabel = m.owner ? ` (${m.owner})` : '';
+    const driverLabel = m.driver ? ` · السائق: ${m.driver}` : '';
 
     topHeaderTripsOnly += `
       <th colspan="2" style="background-color:#b45309;color:#ffffff;border:1px solid #f59e0b;padding:8px;font-size:12px;text-align:center;font-weight:bold;">
-        ${esc(machTitle)}${esc(ownerLabel)}
+        <div style="font-size:13px;font-weight:bold;">${esc(machTitle)}${esc(ownerLabel)}</div>
+        ${m.driver ? `<div style="font-size:10px;opacity:0.9;color:#fde68a;">${esc(driverLabel)}</div>` : ''}
       </th>
     `;
 

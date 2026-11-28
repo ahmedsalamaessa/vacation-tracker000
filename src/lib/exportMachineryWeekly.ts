@@ -482,6 +482,15 @@ export function exportMonthlyMachineryExcel(
   employees: Employee[] = [],
   exportType: 'all' | 'hours' | 'trips' | 'combined' = 'all'
 ) {
+  // 🚫 المعدة الموقوفة اللي مالهاش أي شغل في الشهر ده متتنزلش في الشيت —
+  // واللي ليها ساعات/نقلات/تقارير (موقوفة نص الشهر مثلًا) يفضل عمودها محفوظ عشان الإجماليات ما تنقصش
+  {
+    const mPrefix = month || formatYMD(new Date()).slice(0, 7);
+    const busyThisMonth = new Set(allHours
+      .filter(h => (h.date || '').startsWith(mPrefix) && ((h.hours || 0) > 0 || (h.trips || 0) > 0 || (h.notes || '').trim()))
+      .map(h => h.machineryId));
+    histList = histList.filter(m => m.active || busyThisMonth.has(m.id));
+  }
   const [yearStr, monthStr] = (month || formatYMD(new Date()).slice(0, 7)).split('-');
   const year = parseInt(yearStr, 10);
   const monthNum = parseInt(monthStr, 10);
@@ -1125,7 +1134,13 @@ export function exportSingleOwnerMachineryExcel(
 ) {
   const cleanOwner = (ownerName || '').trim();
   const ownerMachines = allMachinery.filter(m => (m.owner || '').trim() === cleanOwner);
-  const targetMachines = ownerMachines.length > 0 ? ownerMachines : allMachinery;
+  // 🚫 نفس سياسة الشيت الشهري: الموقوفة اللي ملهاش شغل في الشهر ده مش داخله في الكشف
+  const mPrefixOwner = month || formatYMD(new Date()).slice(0, 7);
+  const busyThisMonthOwner = new Set(allHours
+    .filter(h => (h.date || '').startsWith(mPrefixOwner) && ((h.hours || 0) > 0 || (h.trips || 0) > 0 || (h.notes || '').trim()))
+    .map(h => h.machineryId));
+  const targetMachines = (ownerMachines.length > 0 ? ownerMachines : allMachinery)
+    .filter(m => m.active || busyThisMonthOwner.has(m.id));
 
   const [yearStr, monthStr] = (month || formatYMD(new Date()).slice(0, 7)).split('-');
   const year = parseInt(yearStr, 10);

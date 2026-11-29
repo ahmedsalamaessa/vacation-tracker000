@@ -271,7 +271,16 @@ export default function MachineryTab({ user }: Props) {
   const active = machinery.filter(m => m.active);
   const dayLocked = dayDate < today && !canEditLockedDays;
   const dayFuture = dayDate > today;
-  const histList = machinery.filter(m => !m.deleted || getMachineryHours().some(h => h.machineryId === m.id));
+  // 📊 نطاق التراكمي/الشيتات: غير المحذوفة (أو اللي ليها ساعات قديمة) — وَ (شغالة دلوقتي أو ليها شغل في المعروض)
+  // المعدة الموقوفة اللي ملهاش ولا ساعة/نقلة/تقرير في الشهر المعروض مش بتظهر في الجدول ولا الإكسيل ولا الطباعة،
+  // ولو اتشغلت تاني بترجع تلقائيًا بكل تاريخها · ولو وقفتت في نص الشهر عمودها يفضل ظاهر بساعاتها اللي اتعملت
+  const histList = (() => {
+    const allH = getMachineryHours();
+    const busyInMonth = new Set(allH
+      .filter(h => String(h.date).startsWith(month) && (h.hours > 0 || ((h as any).trips || 0) > 0 || String((h as any).notes || '').trim().length > 0))
+      .map(h => h.machineryId));
+    return machinery.filter(m => (!m.deleted || allH.some(h => h.machineryId === m.id)) && (m.active || busyInMonth.has(m.id)));
+  })();
   const daySum = active.reduce((s, m) => s + (parseFloat(draft[m.id] || '') || 0), 0);
   const dayTripsSum = active.reduce((s, m) => s + (parseFloat(draftTrips[m.id] || '') || 0), 0);
 
